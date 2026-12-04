@@ -8,31 +8,41 @@ namespace AdventOfCode.Aoc2026.Day1;
 
 public class Day1 : Problem
 {
-    public override void Run()
-    {
-        string[] lines = ReadInputFile();
+   public override void Run()
+   {
+      string[] lines = ReadInputFile();
 
-        Console.WriteLine("Part 1:");
-        // Console.WriteLine(GetThreeMostCommonMultiplied(lines));
-    }
+      Console.WriteLine("Part 1:");
+      Console.WriteLine(GetThreeMostCommonMultiplied(lines));
 
-    // public static int GetThreeMostCommonMultiplied(string[] lines)
-    // {
-    //     var rotations = GetRotations(lines);
+      Console.WriteLine("Part 2:");
+      Console.WriteLine(GetThreeLeastCommonMultiplied(lines));
+   }
 
-    //     var numberOfTimesEndingAtZero = 0;
-    //     uint current = 50;
+   public static int GetThreeMostCommonMultiplied(string[] lines)
+   {
+      var idCounts = GetIdCounts(lines);
 
-    //     foreach (var rotation in rotations)
-    //     {
-    //         current = Rotate(current, rotation);
-    //         if (current == 0)
-    //         {
-    //             numberOfTimesEndingAtZero++;
-    //         }
-    //     }
+      return idCounts.OrderByDescending(idCount => idCount.Value).Take(3).Aggregate(1, (acc, x) => acc * x.Key);
+   }
 
-    //     return numberOfTimesEndingAtZero;
-    // }
+   public static int GetThreeLeastCommonMultiplied(string[] lines)
+   {
+      var idCounts = GetIdCounts(lines);
 
+      return idCounts.OrderBy(idCount => idCount.Value).Take(3).Aggregate(1, (acc, x) => acc * x.Key);
+   }
+
+   private static Dictionary<int, int> GetIdCounts(string[] lines)
+   {
+      var ids = lines.Select(int.Parse);
+      var idCounts = new Dictionary<int, int>();
+
+      foreach (var id in ids)
+      {
+         idCounts[id] = idCounts.TryGetValue(id, out var count) ? count + 1 : 1;
+      }
+
+      return idCounts;
+   }
 }
