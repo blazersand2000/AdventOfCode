@@ -61,7 +61,7 @@ namespace AdventOfCode.Aoc2024.Day6
                   if (pathHistory.Contains((cycleCheckPosition, cycleCheckDirection)) || currentCycleCheckPath.Contains((cycleCheckPosition, cycleCheckDirection)))
                   {
                      obstructionPositions.Add(inFront);
-                     Console.WriteLine($"({inFront.Row},{inFront.Col})");
+                     //Console.WriteLine($"({inFront.Row},{inFront.Col})");
                      return false;
                   }
                   currentCycleCheckPath.Add((cycleCheckPosition, cycleCheckDirection));

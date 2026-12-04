@@ -54,7 +54,7 @@ namespace AdventOfCode.Aoc2023.Day6
          var firstRecordHoldTime = (int)(roots.Min() % 1 == 0 ? roots.Min() : Math.Ceiling(roots.Min()));
          var lastRecordHoldTime = (int)(roots.Max() % 1 == 0 ? roots.Max() : Math.Floor(roots.Max()));
          var numberOfWaysToBeatRecord = lastRecordHoldTime - firstRecordHoldTime + 1;
-         Console.WriteLine($"Time {race.Time}, Distance {race.Distance}, first record time {firstRecordHoldTime}, last record time {lastRecordHoldTime}, number of ways to beat record {numberOfWaysToBeatRecord}");
+         //Console.WriteLine($"Time {race.Time}, Distance {race.Distance}, first record time {firstRecordHoldTime}, last record time {lastRecordHoldTime}, number of ways to beat record {numberOfWaysToBeatRecord}");
          return numberOfWaysToBeatRecord;
       }
 
