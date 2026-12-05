@@ -7,31 +7,6 @@ namespace AdventOfCode.Tests.Aoc2026;
 [TestFixture]
 class Day2Tests
 {
-   readonly string[] testData =
-   [
-      "57",
-      "57",
-      "55",
-      "57",
-      "76",
-      "78",
-      "57",
-      "45",
-      "43",
-      "78",
-      "43",
-      "76",
-      "43",
-      "78",
-      "57",
-      "45",
-      "57",
-      "76",
-      "43",
-      "43",
-      "76"
-   ];
-
    [SetUp]
    public void Setup()
    {
