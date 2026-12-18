@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -27,6 +28,73 @@ public class Day9 : Problem
       return GetMainboardPrintTime(grid);
    }
 
+   public static long GetMicrosecondsOfFullyRepairedMainboard(string[] lines)
+   {
+      var grid = lines.Select(l => l.ToCharArray()).ToArray();
+      var path = new List<Coordinate>() { new(0, 0), new(0, 1) };
+      FindLoop(path, grid);
+      return GetMainboardPrintTime(grid);
+   }
+
+   private static bool FindLoop(List<Coordinate> path, char[][] grid)
+   {
+      var start = path[0];
+      var previous = path[^2];
+      var current = path[^1];
+
+      if (current == start)
+      {
+         return grid.Sum(r => r.Count(t => t == '.')) == 0;
+      }
+
+      if (path[..^1].Contains(current))
+		{
+			return false;
+		}
+
+      var currentAsNeighbor = GetNeighborsOf(previous, grid).First(n => n.Value.Tile == current);
+
+      if (currentAsNeighbor.Value.State == NeighborState.Blocks)
+      {
+         return false;
+      }
+
+      var candidates = currentAsNeighbor.Value.Value == '.' ? ['|', '-', 'F', '7', 'L', 'J'] : new char[] { currentAsNeighbor.Value.Value };
+      var originalValue = grid[current.Row][current.Col];
+
+      foreach (var candidate in candidates)
+      {
+         grid[current.Row][current.Col] = candidate;
+         var next = GetNext(previous, current, grid);
+         path.Add(next);
+         if (FindLoop(path, grid))
+         {
+            return true;
+         }
+         path = path[..^1];
+      }
+
+      grid[current.Row][current.Col] = originalValue;
+      return false;
+   }
+
+   private static Coordinate GetNext(Coordinate previous, Coordinate current, char[][] grid)
+   {
+      var currentValue = grid[current.Row][current.Col];
+
+      var adjacencies = new Dictionary<char, List<Coordinate>>()
+      {
+         {'|', [current.GetNeighbor(Direction.Up), current.GetNeighbor(Direction.Down)]},
+         {'-', [current.GetNeighbor(Direction.Left), current.GetNeighbor(Direction.Right)]},
+         {'F', [current.GetNeighbor(Direction.Down), current.GetNeighbor(Direction.Right)]},
+         {'7', [current.GetNeighbor(Direction.Left), current.GetNeighbor(Direction.Down)]},
+         {'L', [current.GetNeighbor(Direction.Up), current.GetNeighbor(Direction.Right)]},
+         {'J', [current.GetNeighbor(Direction.Up), current.GetNeighbor(Direction.Left)]},
+      };
+
+      return adjacencies[currentValue].First(c => c != previous);
+   }
+
    private static void EvaluateDamagedTraces(char[][] grid)
    {
       var pending = new HashSet<Coordinate>();
@@ -50,21 +118,21 @@ public class Day9 : Problem
          }
 
          if (TrySolveDamagedTile(current, grid, out var solved))
-			{
-				grid[current.Row][current.Col] = solved;
+         {
+            grid[current.Row][current.Col] = solved;
 
             foreach (var neighbor in GetNeighborsOf(current, grid).Values.Where(n => n.State == NeighborState.Unknown).Select(n => n.Tile))
-				{
-					pending.Add(neighbor);
-				}
-			}
+            {
+               pending.Add(neighbor);
+            }
+         }
 
       }
    }
 
    private static long GetMainboardPrintTime(char[][] grid)
-	{
-		long total = 0;
+   {
+      long total = 0;
 
       for (int i = 0; i < grid.Length; i++)
       {
@@ -75,31 +143,31 @@ public class Day9 : Problem
       }
 
       return total;
-	}
+   }
 
    private static int GetTracePrintTime(Coordinate tile, char[][] grid)
-	{
-		var value = grid[tile.Row][tile.Col];
+   {
+      var value = grid[tile.Row][tile.Col];
       if (value == '.')
-		{
-			return 0;
-		}
+      {
+         return 0;
+      }
 
       var basePrintTime = value switch
-		{
-			'|' => 2,
+      {
+         '|' => 2,
          '-' => 3,
          'F' => 5,
          '7' => 7,
          'L' => 11,
          'J' => 13,
          _ => 0
-		};
+      };
 
       var positionFactor = 1 + tile.Row + tile.Col * 1000;
 
       return basePrintTime * positionFactor;
-	}
+   }
 
    // private static void EvaluateDamagedTrace(Coordinate tile, string[] lines)
    // {
@@ -287,7 +355,7 @@ public class Day9 : Problem
       }
    }
 
-   private readonly record struct NeighborContext(Coordinate Tile, NeighborState State, char? Value);
+   private readonly record struct NeighborContext(Coordinate Tile, NeighborState State, char Value);
 
    private enum NeighborState
    {
